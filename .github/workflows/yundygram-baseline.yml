@@ -1,0 +1,43 @@
+name: YundyGram - baseline build
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/yundygram-baseline.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: yundygram-baseline-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout official source and submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Android SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          df -h
+          java -version
+          sdkmanager --install 'platforms;android-36' 'build-tools;36.0.0' 'ndk;27.2.12479018' 'cmake;3.22.1'
+          printf 'sdk.dir=%s\n' "$ANDROID_HOME" > local.properties
+      - name: Verify Gradle tasks
+        run: bash ./gradlew :TMessagesProj_AppStandalone:tasks --all --no-daemon --max-workers=2
+      - name: Compile upstream baseline (not a distributable YundyGram release)
+        run: bash ./gradlew :TMessagesProj_AppStandalone:assembleAfatDebug --no-daemon --max-workers=2 --stacktrace
