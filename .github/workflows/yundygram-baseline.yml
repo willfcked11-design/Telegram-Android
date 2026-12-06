@@ -29,16 +29,17 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - name: Set up Android command-line tools
-        uses: android-actions/setup-android@v3
       - name: Android SDK
         shell: bash
         run: |
           set -euo pipefail
           df -h
           java -version
-          command -v sdkmanager
-          sdkmanager --install 'platforms;android-36' 'build-tools;36.0.0' 'ndk;27.2.12479018' 'cmake;3.22.1'
+          export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          test -x "$SDKMANAGER"
+          "$SDKMANAGER" --version
+          "$SDKMANAGER" --install 'platforms;android-36' 'build-tools;36.0.0' 'ndk;27.2.12479018' 'cmake;3.22.1'
           printf 'sdk.dir=%s\n' "$ANDROID_HOME" > local.properties
       - name: Verify Gradle tasks
         run: bash ./gradlew :TMessagesProj_AppStandalone:tasks --all --no-daemon --max-workers=2
