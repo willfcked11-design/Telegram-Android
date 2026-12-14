@@ -92,8 +92,18 @@ jobs:
           YG_API_HASH: ${{ secrets.YG_API_HASH }}
         run: |
           ccache -z || true
-          bash ./gradlew :TMessagesProj_AppStandalone:assembleAfatStandalone --max-workers=4 --stacktrace 2>&1 | tee build.log | grep -E "^> Task|error:|warning: \[|FAIL|BUILD" | grep -v "UP-TO-DATE\|NO-SOURCE" | tail -400
-          test "${PIPESTATUS[0]}" = 0
+          for attempt in 1 2 3; do
+            set +e
+            bash ./gradlew :TMessagesProj_AppStandalone:assembleAfatStandalone --max-workers=4 --stacktrace > build.log 2>&1
+            rc=$?
+            set -e
+            grep -E "^> Task|error:|FAIL|BUILD" build.log | grep -v "UP-TO-DATE\|NO-SOURCE" | tail -60
+            [ $rc = 0 ] && break
+            # retry only transient network failures (Maven/plugin portal hiccups)
+            grep -qE "Could not (GET|HEAD|resolve)|is disabled due to earlier error|Connection reset|timed out|status code 5[0-9][0-9]|429" build.log || exit $rc
+            echo "::warning::network failure, retry $attempt"; sleep 30
+          done
+          [ $rc = 0 ]
           ccache -s || true
 
       - name: Build log on failure

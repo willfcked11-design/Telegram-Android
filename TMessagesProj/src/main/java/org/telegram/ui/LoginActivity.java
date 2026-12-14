@@ -1512,6 +1512,24 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
         showEditDoneProgress(true, animated);
     }
 
+    // YG: if sign-in silently returns to the phone page, show what happened
+    private int ygTraceAttempt;
+    private int ygTraceShown;
+
+    private void ygCheckStuckOnPhone() {
+        final int attempt = ygTraceAttempt;
+        AndroidUtilities.runOnUIThread(() -> {
+            if (attempt == ygTraceAttempt && ygTraceShown != attempt && currentViewNum == VIEW_PHONE_INPUT && !isRequestingFirebaseSms && getParentActivity() != null && !getParentActivity().isFinishing()) {
+                ygTraceShown = attempt;
+                new AlertDialog.Builder(getParentActivity())
+                        .setTitle("YundyGram")
+                        .setMessage(org.telegram.messenger.yundygram.YundyLang.t("LoginError") + "\n\n" + org.telegram.messenger.yundygram.YundyLoginTrace.dump())
+                        .setPositiveButton(getString(R.string.OK), null)
+                        .show();
+            }
+        }, 4000);
+    }
+
     private void needHideProgress(boolean cancel) {
         needHideProgress(cancel, true);
     }
@@ -1533,6 +1551,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
     }
 
     public void setPage(@ViewNumber int page, boolean animated, Bundle params, boolean back) {
+        org.telegram.messenger.yundygram.YundyLoginTrace.add("setPage " + page + (back ? " back" : "")); // YG
         boolean needFloatingButton = page == VIEW_PHONE_INPUT || page == VIEW_REGISTER || page == VIEW_PASSWORD ||
                 page == VIEW_NEW_PASSWORD_STAGE_1 || page == VIEW_NEW_PASSWORD_STAGE_2 || page == VIEW_ADD_EMAIL || page == VIEW_CODE_PHRASE || page == VIEW_CODE_WORD;
         if (page == currentViewNum) {
@@ -1727,6 +1746,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
     }
 
     private void resendCodeFromSafetyNet(Bundle params, TLRPC.auth_SentCode res, String reason) {
+        org.telegram.messenger.yundygram.YundyLoginTrace.add("resendCode reason=" + reason); // YG
         if (!isRequestingFirebaseSms) {
             return;
         }
@@ -1741,6 +1761,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             req.reason = reason;
         }
         ConnectionsManager.getInstance(currentAccount).sendRequest(req, (response, error) -> {
+            org.telegram.messenger.yundygram.YundyLoginTrace.add("resendCode -> " + (error != null ? org.telegram.messenger.yundygram.YundyLoginTrace.describe(error) : org.telegram.messenger.yundygram.YundyLoginTrace.describe(response))); // YG
             if (response != null && !(((TLRPC.auth_SentCode) response).type instanceof TLRPC.TL_auth_sentCodeTypeFirebaseSms)) {
                 AndroidUtilities.runOnUIThread(() -> fillNextCodeParams(params, (TLRPC.auth_SentCode) response));
             } else {
@@ -1795,6 +1816,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
 
     private boolean isRequestingFirebaseSms;
     private void fillNextCodeParams(Bundle params, TLRPC.auth_SentCode res, boolean animate) {
+        org.telegram.messenger.yundygram.YundyLoginTrace.add("fillNextCodeParams " + org.telegram.messenger.yundygram.YundyLoginTrace.describe(res) + " gms=" + PushListenerController.GooglePushListenerServiceProvider.INSTANCE.hasServices()); // YG
         if (res instanceof TLRPC.TL_auth_sentCodePaymentRequired) {
             final TLRPC.TL_auth_sentCodePaymentRequired auth = (TLRPC.TL_auth_sentCodePaymentRequired) res;
             params.putString("product", auth.store_product);
@@ -1848,6 +1870,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                         })
                         .addOnFailureListener(e -> {
                             final String reason = "PLAYINTEGRITY_EXCEPTION_" + errorString(e);
+                            org.telegram.messenger.yundygram.YundyLoginTrace.add("integrity failed: " + errorString(e)); // YG
                             FileLog.e("{"+reason+"} Resend firebase sms because integrity threw error", e);
                             resendCodeFromSafetyNet(params, res, reason);
                         });
@@ -3220,8 +3243,12 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             phoneInputData.phoneNumber = "+" + codeField.getText() + " " + phoneField.getText();
             phoneInputData.country = currentCountry;
             phoneInputData.patterns = phoneFormatMap.get(codeField.getText().toString());
+            org.telegram.messenger.yundygram.YundyLoginTrace.clear();
+            org.telegram.messenger.yundygram.YundyLoginTrace.add("sendCode api_id=" + BuildVars.APP_ID);
             int reqId = ConnectionsManager.getInstance(currentAccount).sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
                 nextPressed = false;
+                org.telegram.messenger.yundygram.YundyLoginTrace.add("sendCode -> " + (error != null ? org.telegram.messenger.yundygram.YundyLoginTrace.describe(error) : org.telegram.messenger.yundygram.YundyLoginTrace.describe(response))); // YG
+                ygCheckStuckOnPhone();
                 if (error == null) {
                     if (response instanceof TLRPC.TL_auth_sentCodeSuccess) {
                         final TLRPC.auth_Authorization auth = ((TLRPC.TL_auth_sentCodeSuccess) response).authorization;
@@ -3290,6 +3317,8 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                 }
             }), ConnectionsManager.RequestFlagFailOnServerErrors | ConnectionsManager.RequestFlagWithoutLogin | ConnectionsManager.RequestFlagTryDifferentDc | ConnectionsManager.RequestFlagEnableUnauthorized);
             needShowProgress(reqId);
+            ygTraceAttempt++; // YG
+            ygCheckStuckOnPhone();
         }
 
         private boolean numberFilled;
