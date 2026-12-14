@@ -89,6 +89,9 @@ public final class YundyLang {
         s("Custom", "Custom…", "Свой…");
 
         s("LiquidGlass", "Liquid Glass", "Liquid Glass");
+        s("ChatListStyle", "Chat list style", "Стиль списка чатов");
+        s("TwoLines", "Two lines", "Две строки");
+        s("ThreeLines", "Three lines", "Три строки");
         s("LiquidGlassEnable", "Liquid Glass bars, tabs and menus", "Liquid Glass: панели, табы и меню");
         s("LiquidGlassInfo", "Uses Telegram's built-in glass engine (floating tab bar, glass panels and menus). Turn off to save battery.",
                 "Использует встроенный glass-движок Telegram (плавающий таб-бар, стеклянные панели и меню). Выключите для экономии батареи.");

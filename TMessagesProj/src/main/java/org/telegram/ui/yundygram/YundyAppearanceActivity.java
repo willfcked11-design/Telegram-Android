@@ -164,6 +164,11 @@ public class YundyAppearanceActivity extends UniversalFragment {
         items.add(UItem.asButton(ID_FONT, R.drawable.msg_edit, t("Font"), YundyConfig.messageFontPath == null ? t("FontSystem") : t("FontCustom")));
         items.add(UItem.asShadow(null));
 
+        items.add(UItem.asHeader(t("ChatListStyle")));
+        items.add(UItem.asSlideView(new String[]{t("TwoLines"), t("ThreeLines")}, SharedConfig.useThreeLinesLayout ? 1 : 0,
+                v -> SharedConfig.setUseThreeLinesLayout(v == 1)));
+        items.add(UItem.asShadow(null));
+
         items.add(UItem.asHeader(t("LiquidGlass")));
         items.add(UItem.asCheck(ID_GLASS, t("LiquidGlassEnable")).setChecked(YundyGlass.isEnabled()).setEnabled(YundyGlass.supported()));
         items.add(UItem.asCheck(ID_REDUCE, t("ReduceEffects")).setChecked(YundyConfig.reduceEffects));
