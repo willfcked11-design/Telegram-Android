@@ -39,6 +39,10 @@ public class ApplicationLoaderImpl extends ApplicationLoader {
         return BuildConfig.APPLICATION_ID;
     }
 
+    static { // YG: Python plugin runtime (Chaquopy)
+        org.telegram.messenger.yundygram.plugins.YundyPlugins.host = new org.telegram.messenger.yundygram.plugins.PluginHostImpl();
+    }
+
     @Override
     protected boolean isStandalone() {
         return true;

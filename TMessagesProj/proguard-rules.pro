@@ -97,3 +97,5 @@
 # Use -keep to explicitly keep any other classes shrinking would remove
 #-dontoptimize
 #-dontobfuscate
+# YG: methods of the plugin bridge are called from Python by name
+-keep class org.telegram.messenger.yundygram.plugins.PluginHostImpl$Bridge { public *; }

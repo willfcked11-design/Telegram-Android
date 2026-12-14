@@ -4439,6 +4439,16 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
     }
 
     public void sendMessage(SendMessageParams sendMessageParams) {
+        if (sendMessageParams.message != null && org.telegram.messenger.yundygram.plugins.YundyPlugins.isActive()) { // YG: plugin hook
+            final String ygText = org.telegram.messenger.yundygram.plugins.YundyPlugins.onOutgoingText(currentAccount, sendMessageParams.peer, sendMessageParams.message);
+            if (ygText == null) {
+                return;
+            }
+            if (!ygText.equals(sendMessageParams.message)) {
+                sendMessageParams.message = ygText;
+                sendMessageParams.entities = null; // offsets no longer match
+            }
+        }
         final SendMessageChatArguments sendMessageChatArguments = sendMessageParams.sendMessageChatArguments != null ?
                 sendMessageParams.sendMessageChatArguments : SendMessageChatArguments.EMPTY;
         String message = sendMessageParams.message;

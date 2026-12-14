@@ -1,5 +1,6 @@
 apply plugin: 'com.android.application'
 apply plugin: 'org.telegram.build-app-plugin'
+apply plugin: 'com.chaquo.python' // YG: plugins
 
 repositories {
     mavenCentral()
@@ -126,7 +127,7 @@ android {
     defaultConfig.versionCode = Integer.parseInt(APP_VERSION_CODE) * 1000 + ygBuild
 
     defaultConfig {
-        minSdk 23
+        minSdk 24 // YG: Chaquopy (plugins) needs Android 7+
         targetSdk 36
         versionName APP_VERSION_NAME
         ndkVersion "27.2.12479018"
@@ -141,6 +142,14 @@ android {
                 arguments(*(['-DANDROID_STL=c++_static', '-DANDROID_PLATFORM=android-23'] + (System.getenv("YG_CCACHE") == "1" ? ['-DCMAKE_C_COMPILER_LAUNCHER=ccache', '-DCMAKE_CXX_COMPILER_LAUNCHER=ccache'] : []))) // YG: ccache in CI
                 targets 'tmessages.49', 'twidget'
             }
+        }
+    }
+
+    // YG: Python runtime for plugins
+    chaquopy {
+        defaultConfig {
+            version = "3.12"
+            pyc { src = false }
         }
     }
 
