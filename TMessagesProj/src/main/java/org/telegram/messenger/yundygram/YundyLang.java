@@ -1,0 +1,103 @@
+package org.telegram.messenger.yundygram;
+
+import org.telegram.messenger.LocaleController;
+
+import java.util.HashMap;
+
+/**
+ * YundyGram UI strings (ru/en). Kept in code because the standalone build strips
+ * non-default resource locales (Telegram loads its own translations from the cloud).
+ */
+public final class YundyLang {
+
+    private YundyLang() {}
+
+    private static final HashMap<String, String[]> S = new HashMap<>();
+
+    private static void s(String key, String en, String ru) {
+        S.put(key, new String[]{en, ru});
+    }
+
+    static {
+        s("YundyGram", "YundyGram", "YundyGram");
+        s("SettingsInfo", "Appearance, privacy, plugins", "Оформление, приватность, плагины");
+        s("Appearance", "Appearance", "Оформление");
+        s("AppearanceInfo", "Black Outline, bubbles, fonts", "Black Outline, пузыри, шрифты");
+        s("Privacy", "Privacy", "Приватность");
+        s("PrivacyInfo", "Ghost mode, activity statuses", "Режим призрака, статусы активности");
+        s("About", "About", "О приложении");
+        s("Changelog", "Changelog", "Журнал изменений");
+        s("CheckUpdates", "Check for updates", "Проверка обновлений");
+        s("Experimental", "Experimental features", "Экспериментальные функции");
+        s("ExperimentalInfo", "Unstable features. Each one can be turned off separately.", "Нестабильные функции. Каждую можно выключить отдельно.");
+        s("ExperimentalEnable", "Enable experimental features", "Включить экспериментальные функции");
+        s("AboutText", "YundyGram — an unofficial Telegram client based on the official Telegram for Android source code (GPL v2+). No ads, analytics or trackers are added. Not affiliated with Telegram.",
+                "YundyGram — неофициальный клиент Telegram на основе исходников официального Telegram для Android (GPL v2+). Без рекламы, аналитики и трекеров. Не связан с Telegram.");
+        s("ApiKeyWarning", "This build uses the upstream API key. Set your own api_id in build secrets.", "Сборка использует upstream API-ключ. Укажите свой api_id в секретах сборки.");
+
+        s("BlackOutline", "Black Outline AMOLED", "Black Outline AMOLED");
+        s("ApplyBlackOutline", "Apply Black Outline AMOLED theme", "Применить тему Black Outline AMOLED");
+        s("BlackOutlineApplied", "Black Outline AMOLED applied", "Тема Black Outline AMOLED применена");
+        s("BlackOutlineInfo", "Pure black background and bubbles, white outline following the bubble shape (tail included).",
+                "Чисто чёрный фон и пузыри, белая обводка по форме пузыря (вместе с хвостиком).");
+        s("Preview", "Preview", "Предпросмотр");
+        s("Outline", "Message outline", "Обводка сообщений");
+        s("OutlineEnable", "Outline message bubbles", "Обводка пузырей сообщений");
+        s("OutlineWidth", "Outline width", "Толщина обводки");
+        s("OutlineOpacity", "Outline opacity", "Прозрачность обводки");
+        s("FillOpacity", "Bubble fill opacity", "Непрозрачность заливки");
+        s("CornerRadius", "Corner radius", "Радиус скругления");
+        s("Tails", "Bubble tails", "Хвостики пузырей");
+        s("Separate", "Separate incoming/outgoing colors", "Разные цвета входящих и исходящих");
+        s("OutlineColor", "Outline color", "Цвет обводки");
+        s("OutlineColorOut", "Outgoing outline color", "Цвет обводки исходящих");
+        s("OutlineColorIn", "Incoming outline color", "Цвет обводки входящих");
+        s("TextSize", "Message text size", "Размер текста сообщений");
+        s("Font", "Message font", "Шрифт сообщений");
+        s("FontSystem", "System", "Системный");
+        s("FontCustom", "Custom (.ttf / .otf)", "Свой (.ttf / .otf)");
+        s("FontPick", "Choose font file", "Выбрать файл шрифта");
+        s("FontError", "Could not load this font", "Не удалось загрузить шрифт");
+        s("ResetOutline", "Reset outline settings", "Сбросить настройки обводки");
+        s("Hex", "HEX color, e.g. FFFFFF", "HEX-цвет, например FFFFFF");
+        s("Custom", "Custom…", "Свой…");
+
+        s("LiquidGlass", "Liquid Glass", "Liquid Glass");
+        s("LiquidGlassEnable", "Liquid Glass bars, tabs and menus", "Liquid Glass: панели, табы и меню");
+        s("LiquidGlassInfo", "Uses Telegram's built-in glass engine (floating tab bar, glass panels and menus). Turn off to save battery.",
+                "Использует встроенный glass-движок Telegram (плавающий таб-бар, стеклянные панели и меню). Выключите для экономии батареи.");
+        s("Performance", "Performance", "Производительность");
+        s("LiquidGlassUnsupported", "Telegram's glass engine needs Android 13+ and a device of average performance or better.", "Glass-движку Telegram нужен Android 13+ и устройство средней производительности или выше.");
+        s("RestartHint", "Some screens update after restarting the app", "Часть экранов обновится после перезапуска приложения");
+        s("ReduceEffects", "Disable blur and heavy effects", "Отключить размытие и тяжёлые эффекты");
+
+        s("GhostMode", "Ghost mode", "Режим призрака");
+        s("GhostModeInfo", "Turns on all options below at once.", "Включает сразу все опции ниже.");
+        s("GhostOn", "Ghost mode on", "Режим призрака включён");
+        s("GhostOff", "Ghost mode off", "Режим призрака выключен");
+        s("GhostQuick", "Ghost toggle in chat list menu", "Кнопка призрака в меню списка чатов");
+        s("HideTyping", "Don't send \"typing…\"", "Не отправлять «печатает…»");
+        s("HideRecording", "Don't send \"recording/uploading…\"", "Не отправлять «записывает/отправляет…»");
+        s("NoReadReceipts", "Don't mark messages as read", "Не отмечать сообщения прочитанными");
+        s("NoStoryViews", "Don't mark stories as viewed", "Не отмечать истории просмотренными");
+        s("HideOnline", "Don't send online status", "Не отправлять статус «в сети»");
+        s("MarkRead", "Mark as read", "Прочитать");
+        s("PrivacyLimits", "Limits: the server still sees that you are connected and active. Sending a message, reaction or poll vote is visible as usual. If you open a chat with read receipts off, the chat stays unread for you too until you mark it read (long press → Mark as read). Story views: premium \"stealth mode\" is a server feature and is not emulated. Hiding online works only while the app keeps you offline: any message you send can set you online on the server.",
+                "Ограничения: сервер всё равно видит подключение и активность. Отправка сообщения, реакции или голоса в опросе видна как обычно. Если открыть чат при выключенных отметках о прочтении, он останется непрочитанным и у вас — пока не прочитаете вручную (долгое нажатие → Прочитать). Просмотры историй: «режим инкогнито» Premium — серверная функция, здесь не эмулируется. Скрытие «в сети» работает, пока клиент держит вас офлайн: отправка сообщения может выставить статус «в сети» на сервере.");
+    }
+
+    public static boolean isRu() {
+        try {
+            String code = LocaleController.getInstance().getCurrentLocale().getLanguage();
+            return "ru".equals(code) || "uk".equals(code) || "be".equals(code);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    public static String t(String key) {
+        String[] v = S.get(key);
+        if (v == null) return key;
+        return isRu() ? v[1] : v[0];
+    }
+}

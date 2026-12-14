@@ -591,7 +591,7 @@ public class MessageDrawable extends Drawable {
             return;
         }
         Rect bounds = getBounds();
-        if (paintToUse == null && paint.getStyle() == Paint.Style.FILL && gradientShader == null && overrideRoundRadius == 0 && overrideRounding <= 0) {
+        if (paintToUse == null && paint.getStyle() == Paint.Style.FILL && gradientShader == null && overrideRoundRadius == 0 && overrideRounding <= 0 && !org.telegram.messenger.yundygram.YundyOutline.active()) { // YG: outline needs the real path
             Drawable background = getBackgroundDrawable();
             if (background != null) {
                 background.setBounds(bounds);
@@ -649,7 +649,19 @@ public class MessageDrawable extends Drawable {
             generatePath(path, bounds, padding, rad, smallRad, nearRad, top, drawFullBottom, drawFullTop, paintToUse != null);
         }
 
-        canvas.drawPath(path, p);
+        // YG: Black Outline - optional fill transparency + stroke following the bubble path (tail included)
+        final boolean ygOutline = org.telegram.messenger.yundygram.YundyOutline.active();
+        if (ygOutline && paintToUse == null) {
+            final int ygOldAlpha = p.getAlpha();
+            p.setAlpha((int) (ygOldAlpha * org.telegram.messenger.yundygram.YundyOutline.fillAlphaFactor()));
+            canvas.drawPath(path, p);
+            p.setAlpha(ygOldAlpha);
+        } else {
+            canvas.drawPath(path, p);
+        }
+        if (ygOutline && !renderingBackgroundCache) {
+            org.telegram.messenger.yundygram.YundyOutline.drawStroke(canvas, path, isOut, alpha);
+        }
         if (gradientShader != null && isSelected && paintToUse == null) {
             int color = getColor(Theme.key_chat_outBubbleGradientSelectedOverlay);
             selectedPaint.setColor(ColorUtils.setAlphaComponent(color, (int) (Color.alpha(color) * alpha / 255f)));
@@ -709,6 +721,10 @@ public class MessageDrawable extends Drawable {
         int heightHalf = (bounds.height() - padding) >> 1;
         if (rad > heightHalf) {
             rad = heightHalf;
+        }
+        if (currentType == TYPE_TEXT && org.telegram.messenger.yundygram.YundyOutline.noTails()) { // YG: tails off
+            org.telegram.messenger.yundygram.YundyOutline.buildNoTailPath(path, bounds, padding, rad, nearRad, isOut, isTopNear, isBottomNear);
+            return;
         }
         if (isOut) {
             // LEFT-BOTTOM <- RIGHT-BOTTOM

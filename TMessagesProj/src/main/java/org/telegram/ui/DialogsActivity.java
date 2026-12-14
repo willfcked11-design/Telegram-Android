@@ -503,6 +503,17 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     private ValueAnimator contactsAlphaAnimator;
     private ViewPage[] viewPages;
     private ActionBarMenuItem passcodeItem;
+    // YG: ghost mode quick toggle
+    private static final int YG_GHOST_ITEM = 9177;
+    private ActionBarMenuItem ygGhostItem;
+
+    private void ygUpdateGhostItem() {
+        if (ygGhostItem == null) return;
+        org.telegram.messenger.yundygram.YundyConfig.load();
+        ygGhostItem.setVisibility(org.telegram.messenger.yundygram.YundyConfig.ghostQuickToggle ? View.VISIBLE : View.GONE);
+        ygGhostItem.setAlpha(org.telegram.messenger.yundygram.YundyConfig.ghostMode ? 1f : 0.45f);
+        ygGhostItem.setContentDescription(org.telegram.messenger.yundygram.YundyLang.t("GhostMode"));
+    }
     private ActionBarMenuItem downloadsItem;
     private DownloadProgressIcon downloadProgressIcon;
     private boolean downloadsItemVisible;
@@ -3212,6 +3223,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             proxyMenuSubItem.setTextAndIcon(getString(R.string.MenuProxyTitle), 0, proxyDrawable);
             proxyMenuSubItem.setContentDescription(getString(R.string.ProxySettings));
 
+            ygGhostItem = menu.addItem(YG_GHOST_ITEM, R.drawable.msg_stories_stealth); // YG: quick ghost toggle
+            ygUpdateGhostItem();
             passcodeItem = menu.addItem(1, R.drawable.outline_header_lock_24);
             passcodeItem.setContentDescription(getString(R.string.AccDescrPasscodeLock));
 
@@ -3856,6 +3869,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                     } else if (onlySelect || folderId != 0 || communityId != 0) {
                         finishFragment();
                     }
+                } else if (id == YG_GHOST_ITEM) { // YG
+                    org.telegram.messenger.yundygram.YundyConfig.load();
+                    org.telegram.messenger.yundygram.YundyPrivacy.setGhost(!org.telegram.messenger.yundygram.YundyConfig.ghostMode);
+                    ygUpdateGhostItem();
+                    org.telegram.ui.Components.BulletinFactory.of(DialogsActivity.this).createSimpleBulletin(R.raw.contact_check,
+                            org.telegram.messenger.yundygram.YundyLang.t(org.telegram.messenger.yundygram.YundyConfig.ghostMode ? "GhostOn" : "GhostOff")).show();
                 } else if (id == 1) {
                     if (getParentActivity() == null) {
                         return;
@@ -7033,6 +7052,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
     @Override
     public void onResume() {
+        ygUpdateGhostItem(); // YG
         super.onResume();
         listViewTick();
         if (dialogStoriesCell != null) {
@@ -9749,7 +9769,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         }
 
         getMessagesController().markMentionsAsRead(did, 0);
-        getMessagesController().markDialogAsRead(did, dialog.top_message, dialog.top_message, dialog.last_message_date, false, 0, 0, true, 0);
+        org.telegram.messenger.yundygram.YundyPrivacy.forced(() -> getMessagesController().markDialogAsRead(did, dialog.top_message, dialog.top_message, dialog.last_message_date, false, 0, 0, true, 0)); // YG: explicit action
 
         if (selectedDialogIndex >= 0) {
             frozenDialogsList.remove(selectedDialogIndex);
@@ -9793,7 +9813,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 getMessagesController().markAllTopicsAsRead(did);
             }
             getMessagesController().markMentionsAsRead(did, 0);
-            getMessagesController().markDialogAsRead(did, dialog.top_message, dialog.top_message, dialog.last_message_date, false, 0, 0, true, 0);
+            org.telegram.messenger.yundygram.YundyPrivacy.forced(() -> getMessagesController().markDialogAsRead(did, dialog.top_message, dialog.top_message, dialog.last_message_date, false, 0, 0, true, 0)); // YG: explicit action
         }
     }
 
