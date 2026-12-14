@@ -110,8 +110,10 @@ jobs:
           sha256sum "$NAME" | tee "$NAME.sha256"
           echo "name=$NAME" >> "$GITHUB_OUTPUT"
           echo "ver=$VER" >> "$GITHUB_OUTPUT"
-          CODE=$(grep '^APP_VERSION_CODE=' gradle.properties | cut -d= -f2)
-          echo "code=$(( CODE * 1000 + ${{ github.run_number }} % 1000 ))" >> "$GITHUB_OUTPUT"
+          AAPT2=$(ls -d ${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools/36.0.0)/aapt2
+          CODE=$("$AAPT2" dump badging "$NAME" | sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p" | head -1)
+          test -n "$CODE"
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
