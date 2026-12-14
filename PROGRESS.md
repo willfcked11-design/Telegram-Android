@@ -1,30 +1,40 @@
 # PROGRESS
 
 ## Последний завершённый этап
-Этап 1 (код) — ребрендинг + CI. Ожидается первая CI-сборка APK.
+Этапы 1–3 — код написан, `javac` OK. Первая CI-сборка APK (этап 1) — в процессе/см. Releases.
 
 ## Текущая задача
-Этап 2: раздел настроек YundyGram, Black Outline AMOLED.
+Проверка APK на устройстве (iQOO 15R). Затем этап 4 (медиа/жесты/производительность), этап 5 (плагины).
 
 ## Статус фич
+Статусы: код → javac OK → собрано (CI) → проверено на устройстве
 | Фича | Статус |
 |---|---|
-| Package `app.yundygram`, имя YundyGram, своя иконка (Android 8+) | код, javac OK |
-| Отдельный account type / mimetypes контактов (сосуществование с Telegram) | код, javac OK |
-| API ID/Hash из секретов (фолбэк upstream) | код, javac OK |
-| Подпись своим ключом из секретов (фолбэк тестовый ключ) | код |
-| CI: release arm64 + ccache + pre-release | код |
-| Офиц. апдейтер, passkeys, FPNV отключены | код, javac OK |
+| Package `app.yundygram`, имя YundyGram, иконка | javac OK, CI |
+| Отдельный account type / mimetypes контактов | javac OK |
+| API ID/Hash и ключ подписи из GitHub Secrets | javac OK (секреты ещё не заданы) |
+| CI: arm64 release + ccache + pre-release | CI |
+| Раздел «YundyGram» в настройках | javac OK |
+| Тема Black Outline AMOLED (генерится из Night) | javac OK |
+| Обводка пузырей по пути с хвостиком, толщина/прозрачность/заливка/цвета/хвостики | javac OK |
+| Радиус, размер текста, свой шрифт, предпросмотр | javac OK |
+| Liquid Glass (= встроенный glass-движок Telegram), «Отключить эффекты» | javac OK |
+| Приватность: призрак + кнопка в шапке, typing/recording, прочтение, истории, онлайн | javac OK |
+| Медиа/жесты/вибрация (этап 4) | не начато (часть уже есть в upstream: HD-фото, качество видео) |
+| Плагины (этап 5) | не начато |
+| Бэкап настроек, проверка обновлений внутри приложения | не начато (сейчас — ссылка на Releases) |
 
-## Изменённые файлы (этап 1)
-gradle.properties, TMessagesProj/build.gradle, TMessagesProj_AppStandalone/build.gradle, google-services.json (standalone),
-BuildVars.java, ContactsController.java, LaunchActivity.java (mimetypes), AndroidManifest.xml, res/xml/{auth,auth_menu,sync_contacts,contacts}.xml,
-values*/strings.xml (AppName), standalone res: yg_icon_*.xml, mipmap-anydpi-v26/ic_launcher_sa.xml, .github/workflows/yundygram.yml
+## Ключевые файлы
+- `TMessagesProj/src/main/java/org/telegram/messenger/yundygram/` — YundyConfig, YundyOutline, YundyTheme, YundyFonts, YundyGlass, YundyPrivacy, YundyLang
+- `TMessagesProj/src/main/java/org/telegram/ui/yundygram/` — YundySettingsActivity, YundyAppearanceActivity, YundyPrivacyActivity
+- Хуки `// YG:` в: MessageDrawable, Theme (шрифт), MessagesController (typing/read/online), StoriesController, DialogsActivity (кнопка призрака, ручное «Прочитать»), SettingsActivity (пункт меню), BuildVars, ContactsController, LaunchActivity.
 
 ## Ошибки / заметки
 - Maven Central даёт 429 из облачного контейнера → зеркало Google (BUILD.md).
 - google-services plugin требует client для package → добавлен клон записи `.web`.
+- Upstream 13.4 уже содержит Liquid Glass (org.telegram.utils.glass), плавающие glass-табы (MainTabsActivity) и glass-меню — используем их, не дублируем.
 
 ## Следующие действия
-1. Дождаться CI, проверить APK (размер, package, подпись).
-2. Этап 2.
+1. Проверить APK: установка рядом с Telegram, логин, тема, обводка, призрак.
+2. Пользователь: задать секреты YG_API_ID/YG_API_HASH/YG_KEYSTORE_B64/YG_KEYSTORE_PASSWORD (см. BUILD.md).
+3. Этап 4, затем этап 5 (Chaquopy).

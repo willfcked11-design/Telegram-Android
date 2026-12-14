@@ -14,7 +14,7 @@ public final class YundyConfig {
     private YundyConfig() {}
 
     private static final String PREFS = "yundygram";
-    private static boolean loaded;
+    private static volatile boolean loaded;
 
     // --- Message outline (Black Outline) ---
     public static boolean outlineEnabled;
@@ -43,7 +43,12 @@ public final class YundyConfig {
     // --- Experimental ---
     public static boolean experimentalEnabled;
 
-    public static synchronized void load() {
+    public static void load() {
+        if (loaded) return; // hot path: called while drawing bubbles
+        loadSync();
+    }
+
+    private static synchronized void loadSync() {
         if (loaded) return;
         SharedPreferences p = prefs();
         outlineEnabled = p.getBoolean("outlineEnabled", false);
