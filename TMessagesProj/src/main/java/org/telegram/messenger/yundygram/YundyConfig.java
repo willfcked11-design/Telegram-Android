@@ -40,6 +40,26 @@ public final class YundyConfig {
     public static boolean hideOnline;
     public static boolean ghostQuickToggle;
 
+    // --- Media / interface ---
+    public static int photoQuality;             // JPEG quality for standard photos (upstream 80)
+    public static boolean videoMax;             // preselect the best video quality
+    public static boolean hidePromo;            // hide Premium/Stars/Business/Gift entries in Settings
+
+    public static int photoJpegQuality() {
+        load();
+        return photoQuality;
+    }
+
+    public static boolean videoMaxQuality() {
+        load();
+        return videoMax;
+    }
+
+    public static boolean hidePromoItems() {
+        load();
+        return hidePromo;
+    }
+
     // --- Updates ---
     public static boolean autoUpdates;
 
@@ -82,6 +102,9 @@ public final class YundyConfig {
 
         experimentalEnabled = p.getBoolean("experimentalEnabled", false);
         autoUpdates = p.getBoolean("autoUpdates", true);
+        photoQuality = p.getInt("photoQuality", 80);
+        videoMax = p.getBoolean("videoMax", false);
+        hidePromo = p.getBoolean("hidePromo", false);
         loaded = true;
     }
 

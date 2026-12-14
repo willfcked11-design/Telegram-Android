@@ -21866,6 +21866,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
     }
 
     private int selectCompression() {
+        if (org.telegram.messenger.yundygram.YundyConfig.videoMaxQuality()) { // YG: best available quality by default
+            return compressionsCount - 1;
+        }
         //1GB
         if (originalSize > 1024L * 1024L * 1000L) {
             return compressionsCount - 1;

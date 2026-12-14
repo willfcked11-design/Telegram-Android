@@ -34,6 +34,7 @@ public class YundySettingsActivity extends UniversalFragment {
     private static final int ID_APPEARANCE = 1;
     private static final int ID_PRIVACY = 2;
     private static final int ID_EXPERIMENTAL = 3;
+    private static final int ID_MEDIA = 4;
     private static final int ID_ABOUT = 10;
     private static final int ID_CHANGELOG = 11;
     private static final int ID_UPDATES = 12;
@@ -59,6 +60,7 @@ public class YundySettingsActivity extends UniversalFragment {
     protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
         items.add(SettingsActivity.SettingCell.Factory.of(ID_APPEARANCE, 0xFF5E5CE6, 0xFF3634A3, R.drawable.settings_chat, t("Appearance"), t("AppearanceInfo")));
         items.add(SettingsActivity.SettingCell.Factory.of(ID_PRIVACY, 0xFF30D158, 0xFF248A3D, R.drawable.settings_privacy, t("Privacy"), t("PrivacyInfo")));
+        items.add(SettingsActivity.SettingCell.Factory.of(ID_MEDIA, 0xFFFF9F0A, 0xFFC93400, R.drawable.settings_data, t("Media"), t("MediaInfo")));
         items.add(UItem.asShadow(null));
         items.add(UItem.asCheck(ID_EXPERIMENTAL, t("ExperimentalEnable")).setChecked(YundyConfig.experimentalEnabled));
         items.add(UItem.asShadow(t("ExperimentalInfo")));
@@ -82,6 +84,9 @@ public class YundySettingsActivity extends UniversalFragment {
                 break;
             case ID_PRIVACY:
                 presentFragment(new YundyPrivacyActivity());
+                break;
+            case ID_MEDIA:
+                presentFragment(new YundyMediaActivity());
                 break;
             case ID_EXPERIMENTAL:
                 YundyConfig.experimentalEnabled = !YundyConfig.experimentalEnabled;
