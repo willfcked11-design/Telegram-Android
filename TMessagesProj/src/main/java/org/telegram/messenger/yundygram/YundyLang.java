@@ -28,6 +28,7 @@ public final class YundyLang {
         s("About", "About", "О приложении");
         s("Changelog", "Changelog", "Журнал изменений");
         s("CheckUpdates", "Check for updates", "Проверка обновлений");
+        s("LoginError", "Telegram did not accept the login request. Please send a screenshot of this message to the YundyGram developer.", "Telegram не принял запрос входа. Пришлите скриншот этого сообщения разработчику YundyGram.");
         s("Plugins", "Plugins", "Плагины");
         s("PluginsInfo", "Python plugins, safe mode, log", "Python-плагины, безопасный режим, журнал");
         s("PluginsUnsupported", "This build has no plugin runtime.", "В этой сборке нет среды выполнения плагинов.");
