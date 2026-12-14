@@ -2,7 +2,17 @@ package org.telegram.ui.yundygram;
 
 import static org.telegram.messenger.yundygram.YundyLang.t;
 
+import android.app.Activity;
+import android.content.Intent;
+import android.net.Uri;
 import android.view.View;
+
+import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.Utilities;
+import org.telegram.messenger.yundygram.YundyBackup;
+import org.telegram.ui.ActionBar.Theme;
+import org.telegram.ui.Components.BulletinFactory;
+import org.telegram.ui.LaunchActivity;
 
 import org.telegram.messenger.BuildVars;
 import org.telegram.messenger.R;
@@ -27,6 +37,12 @@ public class YundySettingsActivity extends UniversalFragment {
     private static final int ID_ABOUT = 10;
     private static final int ID_CHANGELOG = 11;
     private static final int ID_UPDATES = 12;
+    private static final int ID_AUTO_UPDATES = 13;
+    private static final int ID_EXPORT = 20;
+    private static final int ID_IMPORT = 21;
+
+    private static final int REQUEST_EXPORT = 7401;
+    private static final int REQUEST_IMPORT = 7402;
 
     @Override
     public boolean onFragmentCreate() {
@@ -46,9 +62,15 @@ public class YundySettingsActivity extends UniversalFragment {
         items.add(UItem.asShadow(null));
         items.add(UItem.asCheck(ID_EXPERIMENTAL, t("ExperimentalEnable")).setChecked(YundyConfig.experimentalEnabled));
         items.add(UItem.asShadow(t("ExperimentalInfo")));
+        items.add(UItem.asHeader(t("Backup")));
+        items.add(UItem.asButton(ID_EXPORT, R.drawable.msg_download, t("BackupExport")));
+        items.add(UItem.asButton(ID_IMPORT, R.drawable.msg_edit, t("BackupImport")));
+        items.add(UItem.asShadow(t("BackupInfo")));
+        items.add(UItem.asButton(ID_UPDATES, R.drawable.msg_download, t("CheckUpdates")));
+        items.add(UItem.asCheck(ID_AUTO_UPDATES, t("AutoUpdates")).setChecked(YundyConfig.autoUpdates));
+        items.add(UItem.asShadow(t("AutoUpdatesInfo")));
         items.add(UItem.asButton(ID_ABOUT, R.drawable.msg_info, t("About")));
         items.add(UItem.asButton(ID_CHANGELOG, R.drawable.msg_edit, t("Changelog")));
-        items.add(UItem.asButton(ID_UPDATES, R.drawable.msg_download, t("CheckUpdates")));
         items.add(UItem.asShadow(BuildVars.YG_OWN_API_KEY ? null : t("ApiKeyWarning")));
     }
 
@@ -74,9 +96,56 @@ public class YundySettingsActivity extends UniversalFragment {
                         .show();
                 break;
             case ID_CHANGELOG:
-            case ID_UPDATES:
                 Browser.openUrl(getContext(), RELEASES_URL);
                 break;
+            case ID_UPDATES:
+                if (LaunchActivity.instance != null) {
+                    LaunchActivity.instance.checkAppUpdate(true, new Browser.Progress());
+                }
+                break;
+            case ID_AUTO_UPDATES:
+                YundyConfig.autoUpdates = !YundyConfig.autoUpdates;
+                YundyConfig.putBoolean("autoUpdates", YundyConfig.autoUpdates);
+                listView.adapter.update(true);
+                break;
+            case ID_EXPORT: {
+                Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                intent.setType("application/json");
+                intent.putExtra(Intent.EXTRA_TITLE, "yundygram-settings.json");
+                try { startActivityForResult(intent, REQUEST_EXPORT); } catch (Exception ignore) {}
+                break;
+            }
+            case ID_IMPORT: {
+                Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                intent.setType("*/*");
+                try { startActivityForResult(intent, REQUEST_IMPORT); } catch (Exception ignore) {}
+                break;
+            }
+        }
+    }
+
+    @Override
+    public void onActivityResultFragment(int requestCode, int resultCode, Intent data) {
+        if (resultCode != Activity.RESULT_OK || data == null || data.getData() == null) return;
+        final Uri uri = data.getData();
+        if (requestCode == REQUEST_EXPORT || requestCode == REQUEST_IMPORT) {
+            final boolean export = requestCode == REQUEST_EXPORT;
+            Utilities.globalQueue.postRunnable(() -> {
+                final boolean ok = export ? YundyBackup.export(uri) : YundyBackup.restore(uri);
+                AndroidUtilities.runOnUIThread(() -> {
+                    if (ok && !export) {
+                        Theme.createCommonMessageResources();
+                    }
+                    if (listView != null) listView.adapter.update(true);
+                    if (ok) {
+                        BulletinFactory.of(this).createSimpleBulletin(R.raw.contact_check, t(export ? "BackupSaved" : "BackupRestored")).show();
+                    } else {
+                        BulletinFactory.of(this).createErrorBulletin(t("BackupError")).show();
+                    }
+                });
+            });
         }
     }
 

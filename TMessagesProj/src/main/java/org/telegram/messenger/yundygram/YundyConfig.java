@@ -40,6 +40,14 @@ public final class YundyConfig {
     public static boolean hideOnline;
     public static boolean ghostQuickToggle;
 
+    // --- Updates ---
+    public static boolean autoUpdates;
+
+    public static boolean autoUpdateCheck() {
+        load();
+        return autoUpdates;
+    }
+
     // --- Experimental ---
     public static boolean experimentalEnabled;
 
@@ -73,7 +81,13 @@ public final class YundyConfig {
         ghostQuickToggle = p.getBoolean("ghostQuickToggle", true);
 
         experimentalEnabled = p.getBoolean("experimentalEnabled", false);
+        autoUpdates = p.getBoolean("autoUpdates", true);
         loaded = true;
+    }
+
+    public static synchronized void reload() {
+        loaded = false;
+        loadSync();
     }
 
     public static SharedPreferences prefs() {

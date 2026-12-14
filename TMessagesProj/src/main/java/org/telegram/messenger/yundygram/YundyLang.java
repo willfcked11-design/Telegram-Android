@@ -28,6 +28,15 @@ public final class YundyLang {
         s("About", "About", "О приложении");
         s("Changelog", "Changelog", "Журнал изменений");
         s("CheckUpdates", "Check for updates", "Проверка обновлений");
+        s("AutoUpdates", "Check for updates automatically", "Проверять обновления автоматически");
+        s("AutoUpdatesInfo", "Twice a day the app asks GitHub Releases for a newer YundyGram build. No personal data is sent.", "Дважды в день приложение спрашивает у GitHub Releases, есть ли новая сборка YundyGram. Личные данные не передаются.");
+        s("Backup", "Settings backup", "Резервная копия настроек");
+        s("BackupExport", "Export YundyGram settings", "Экспорт настроек YundyGram");
+        s("BackupImport", "Import YundyGram settings", "Импорт настроек YundyGram");
+        s("BackupInfo", "Only YundyGram settings are saved: no accounts, chats or keys.", "Сохраняются только настройки YundyGram: без аккаунтов, чатов и ключей.");
+        s("BackupSaved", "Settings exported", "Настройки экспортированы");
+        s("BackupRestored", "Settings restored", "Настройки восстановлены");
+        s("BackupError", "Could not read/write the file", "Не удалось прочитать/записать файл");
         s("Experimental", "Experimental features", "Экспериментальные функции");
         s("ExperimentalInfo", "Unstable features. Each one can be turned off separately.", "Нестабильные функции. Каждую можно выключить отдельно.");
         s("ExperimentalEnable", "Enable experimental features", "Включить экспериментальные функции");
