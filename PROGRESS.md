@@ -26,7 +26,8 @@
 | Встроенный апдейтер (GitHub Releases, YundyUpdater) | javac OK |
 | Бэкап/восстановление настроек (JSON) | javac OK |
 | Глобальное отключение вибрации | не сделано: нет единой точки (сотни performHapticFeedback) |
-| Плагины (этап 5) | архитектура в PLUGINS.md, код не начат |
+| Плагины: Chaquopy, установка из файла, разрешения, хук исходящих, нативные настройки, журнал, safe mode | javac OK; Python-ядро протестировано на CPython; на устройстве — нет |
+| Shim exteraGram-стиля (base_plugin/ui.settings) | протестировано на CPython на 1 примере; совместимость не заявляется |
 
 ## Ключевые файлы
 - `TMessagesProj/src/main/java/org/telegram/messenger/yundygram/` — YundyConfig, YundyOutline, YundyTheme, YundyFonts, YundyGlass, YundyPrivacy, YundyLang

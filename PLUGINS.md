@@ -1,6 +1,15 @@
-# YundyGram Plugins — архитектура (этап 5, ещё не реализовано)
+# YundyGram Plugins — архитектура (этап 5, реализовано v1)
 
-## Решение
+## Фактическая реализация (v1)
+- Chaquopy 17.2, Python 3.12, внутри процесса приложения. `isolatedProcess` проверить без устройства нельзя
+  (Chaquopy распаковывает stdlib в files/, изолированному процессу это недоступно) — отложено.
+- Защита = ограничение импортов (`java`, `ctypes`, сеть) по разрешениям + явное предупреждение. Это НЕ песочница.
+- Java: `TMessagesProj/.../yundygram/plugins/YundyPlugins` (хост-интерфейс, safe mode, журнал), `TMessagesProj_AppStandalone/.../PluginHostImpl` (Chaquopy).
+- Python: `TMessagesProj_AppStandalone/src/main/python/` — `yundygram_host.py`, `yundygram.py`, shim `base_plugin.py`, `ui/`, `android_utils.py`.
+- Хук: `SendMessagesHelper.sendMessage` → `YundyPlugins.onOutgoingText`.
+- SDK и примеры: `plugins-sdk/`.
+
+## Исходная идея (на будущее)
 - Python через **Chaquopy** (MIT, Gradle-плагин `com.chaquo.python`), как в exteraGram.
 - **Плагины выполняются в отдельном изолированном процессе** (`<service android:isolatedProcess="true" android:process=":plugins">`):
   у процесса нет файлов приложения, сети, разрешений и доступа к Java-объектам Telegram.
