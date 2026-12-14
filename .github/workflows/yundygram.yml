@@ -1,0 +1,133 @@
+name: YundyGram - build APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [yundygram-dev]
+    paths-ignore:
+      - '*.md'
+      - 'docs/**'
+      - 'plugins-sdk/**'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: yundygram-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      YG_ABIS: arm64-v8a
+      YG_BUILD_NUMBER: ${{ github.run_number }}
+      YG_CCACHE: '1'
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_MAXSIZE: 4G
+      CCACHE_COMPILERCHECK: content
+      CCACHE_BASEDIR: ${{ github.workspace }}
+      CCACHE_NOHASHDIR: 'true'
+      CCACHE_SLOPPINESS: time_macros,include_file_mtime,include_file_ctime,file_macro
+    steps:
+      - name: Checkout (with submodules)
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost "$AGENT_TOOLSDIRECTORY" || true
+          df -h /
+
+      - name: Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: ccache
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ccache
+
+      - name: Restore native compile cache
+        uses: actions/cache@v4
+        with:
+          path: .ccache
+          key: ccache-${{ env.YG_ABIS }}-${{ github.sha }}
+          restore-keys: ccache-${{ env.YG_ABIS }}-
+
+      - name: Android SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install 'platforms;android-36' 'build-tools;36.0.0' 'ndk;27.2.12479018' 'cmake;3.22.1' > /dev/null
+          printf 'sdk.dir=%s\n' "$ANDROID_HOME" > local.properties
+
+      - name: Signing key
+        shell: bash
+        env:
+          KS_B64: ${{ secrets.YG_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.YG_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KS_B64" ] && [ -n "$KS_PASS" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/yundygram.jks"
+            echo "YG_KEYSTORE_FILE=$RUNNER_TEMP/yundygram.jks" >> "$GITHUB_ENV"
+            echo "YG_KEYSTORE_PASSWORD=$KS_PASS" >> "$GITHUB_ENV"
+            echo "YG_SIGNED=private" >> "$GITHUB_ENV"
+          else
+            echo "::warning::YG_KEYSTORE_B64 not set - APK is signed with the public test key from the repo"
+            echo "YG_SIGNED=test" >> "$GITHUB_ENV"
+          fi
+
+      - name: Build release APK
+        env:
+          YG_API_ID: ${{ secrets.YG_API_ID }}
+          YG_API_HASH: ${{ secrets.YG_API_HASH }}
+        run: |
+          ccache -z || true
+          bash ./gradlew :TMessagesProj_AppStandalone:assembleAfatStandalone --max-workers=4 --stacktrace 2>&1 | tee build.log | grep -E "^> Task|error:|warning: \[|FAIL|BUILD" | grep -v "UP-TO-DATE\|NO-SOURCE" | tail -400
+          test "${PIPESTATUS[0]}" = 0
+          ccache -s || true
+
+      - name: Build log on failure
+        if: failure()
+        run: grep -nE "error|What went wrong|FAILED" -A5 build.log | head -200 || true
+
+      - name: Collect APK
+        id: apk
+        run: |
+          APK=$(find TMessagesProj_AppStandalone/build/outputs/apk -name "*.apk" | head -1)
+          VER=$(grep '^APP_VERSION_NAME=' gradle.properties | cut -d= -f2)
+          NAME="YundyGram-${VER}-${{ github.run_number }}-arm64.apk"
+          cp "$APK" "$NAME"
+          sha256sum "$NAME" | tee "$NAME.sha256"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "ver=$VER" >> "$GITHUB_OUTPUT"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.apk.outputs.name }}
+          path: ${{ steps.apk.outputs.name }}
+
+      - name: Publish pre-release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: yg-${{ github.run_number }}
+          name: YundyGram ${{ steps.apk.outputs.ver }} build ${{ github.run_number }}
+          prerelease: true
+          target_commitish: ${{ github.sha }}
+          body: |
+            Automatic build from `${{ github.sha }}` (branch ${{ github.ref_name }}).
+            Signing: ${{ env.YG_SIGNED }}. ABI: arm64-v8a.
+            See CHANGELOG.md and KNOWN_ISSUES.md.
+          files: |
+            ${{ steps.apk.outputs.name }}
+            ${{ steps.apk.outputs.name }}.sha256

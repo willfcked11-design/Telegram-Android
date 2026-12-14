@@ -55,10 +55,19 @@ android {
         }
 
         release {
-            storeFile file("../TMessagesProj/config/release.keystore")
-            storePassword RELEASE_STORE_PASSWORD
-            keyAlias RELEASE_KEY_ALIAS
-            keyPassword RELEASE_KEY_PASSWORD
+            // YG: private key from CI secrets (YG_KEYSTORE_FILE/YG_KEYSTORE_PASSWORD), else public test key
+            def ygKs = System.getenv("YG_KEYSTORE_FILE")
+            if (ygKs && file(ygKs).exists()) {
+                storeFile file(ygKs)
+                storePassword System.getenv("YG_KEYSTORE_PASSWORD")
+                keyAlias "yundygram"
+                keyPassword System.getenv("YG_KEYSTORE_PASSWORD")
+            } else {
+                storeFile file("../TMessagesProj/config/release.keystore")
+                storePassword RELEASE_STORE_PASSWORD
+                keyAlias RELEASE_KEY_ALIAS
+                keyPassword RELEASE_KEY_PASSWORD
+            }
         }
     }
 
@@ -73,7 +82,6 @@ android {
             debuggable true
             jniDebuggable true
             signingConfig signingConfigs.debug
-            applicationIdSuffix ".web"
             minifyEnabled false
             multiDexEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), '../TMessagesProj/proguard-rules.pro'
@@ -84,7 +92,6 @@ android {
             debuggable false
             jniDebuggable false
             signingConfig signingConfigs.release
-            applicationIdSuffix ".web"
             minifyEnabled true
             shrinkResources true
             multiDexEnabled true
@@ -105,7 +112,8 @@ android {
     productFlavors {
         afat {
             ndk {
-                abiFilters "armeabi-v7a", "arm64-v8a", "x86", "x86_64"
+                // YG: ABIs are configurable (default arm64-v8a) to keep CI builds fast
+                abiFilters(*((System.getenv("YG_ABIS") ?: (project.findProperty("YG_ABIS") ?: "arm64-v8a")).toString().split(",")))
             }
             sourceSets.standalone {
                 manifest.srcFile '../TMessagesProj/config/release/AndroidManifest_standalone.xml'
@@ -113,7 +121,9 @@ android {
         }
     }
 
-    defaultConfig.versionCode = Integer.parseInt(APP_VERSION_CODE)
+    // YG: versionCode = upstream code * 1000 + YundyGram build number (monotonic across upstream updates)
+    def ygBuild = Integer.parseInt((System.getenv("YG_BUILD_NUMBER") ?: (project.findProperty("YG_BUILD_NUMBER") ?: "0")).toString()) % 1000
+    defaultConfig.versionCode = Integer.parseInt(APP_VERSION_CODE) * 1000 + ygBuild
 
     defaultConfig {
         minSdk 23
@@ -128,7 +138,7 @@ android {
         externalNativeBuild {
             cmake {
                 version '3.22.1'
-                arguments '-DANDROID_STL=c++_static', '-DANDROID_PLATFORM=android-23' //, '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
+                arguments(*(['-DANDROID_STL=c++_static', '-DANDROID_PLATFORM=android-23'] + (System.getenv("YG_CCACHE") == "1" ? ['-DCMAKE_C_COMPILER_LAUNCHER=ccache', '-DCMAKE_CXX_COMPILER_LAUNCHER=ccache'] : []))) // YG: ccache in CI
                 targets 'tmessages.49', 'twidget'
             }
         }

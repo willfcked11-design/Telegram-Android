@@ -155,6 +155,12 @@ android {
     defaultConfig {
         minSdk 23
 
+        // YG: own api_id/api_hash from env (CI secrets) or local.properties; 0/"" = fall back to upstream values
+        def ygApiId = (System.getenv("YG_API_ID") ?: (getProps("YG_API_ID") ?: "0")).toString().trim()
+        def ygApiHash = (System.getenv("YG_API_HASH") ?: (getProps("YG_API_HASH") ?: "")).toString().trim()
+        buildConfigField "int", "YG_API_ID", (ygApiId.isInteger() ? ygApiId : "0")
+        buildConfigField "String", "YG_API_HASH", "\"" + ygApiHash.replaceAll("[^0-9a-fA-F]", "") + "\""
+
         vectorDrawables.generatedDensities = ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi']
 
         multiDexEnabled true
@@ -162,7 +168,7 @@ android {
         externalNativeBuild {
             cmake {
                 version '3.22.1'
-                arguments '-DANDROID_STL=c++_static', '-DANDROID_PLATFORM=android-23' //, '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
+                arguments(*(['-DANDROID_STL=c++_static', '-DANDROID_PLATFORM=android-23'] + (System.getenv("YG_CCACHE") == "1" ? ['-DCMAKE_C_COMPILER_LAUNCHER=ccache', '-DCMAKE_CXX_COMPILER_LAUNCHER=ccache'] : []))) // YG: ccache in CI
                 targets 'tmessages.49', 'twidget'
             }
         }
